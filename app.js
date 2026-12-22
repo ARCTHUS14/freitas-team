@@ -16,7 +16,7 @@ const cartaIn=c=>{const r=RK[12-(c>>2)];return (r==='T'?'10':r)+`<i>${NAIPE[c&3]
 const lerCartas=t=>[...t.matchAll(/(.)(.)/g)].map(m=>(12-RK.indexOf(m[1]))*4+'shdc'.indexOf(m[2]));
 
 // ================= DADOS =================
-const D={conf:{b0:200},jogadores:[{id:'p1',nome:'Gabriel Ruaro',cor:0,ts:1},{id:'p2',nome:'Rodney de Freitas',cor:1,ts:2}],jogos:[],plano:[],dias:[],movs:[],premios:[],ranges:{},treino:{p1:{},p2:{}}};
+const D={conf:{b0:200},jogadores:[{id:'p1',nome:'Gabriel Ruaro',cor:0,ts:1},{id:'p2',nome:'Rodney de Freitas',cor:1,ts:2}],jogos:[],plano:[],maos:[],dias:[],movs:[],premios:[],ranges:{},treino:{p1:{},p2:{}}};
 let db=null,assets=null,pronto=false,modo='abrindo';
 const LS='nareta1';
 const avisa=t=>{$('aviso').hidden=!t;$('avisoT').textContent=t||'';};
@@ -39,9 +39,9 @@ async function conecta(){
   const t=setTimeout(()=>{if(!pronto)avisa('Abrindo a banca… está demorando mais que o normal.');},10000);
   let u;try{[db,assets]=await Promise.all([claude.use('db'),claude.use('assets').catch(()=>null)]);}catch(e){}
   if(!db){clearTimeout(t);return usaLocal('Entre na sua conta Claude para salvar a banca. Por enquanto, os dados ficam só neste aparelho.');}
-  const falta=new Set(['conf','jogos','plano','jogadores','dias','movs','premios','ranges','treino']);
+  const falta=new Set(['conf','jogos','plano','maos','jogadores','dias','movs','premios','ranges','treino']);
   for(const col of [...falta])db.collection(col).onSnapshot(s=>{
-    if(['dias','movs','premios','jogadores','jogos','plano'].includes(col))D[col]=s.docs.map(d=>({...d.data(),id:d.id}));
+    if(['dias','movs','premios','jogadores','jogos','plano','maos'].includes(col))D[col]=s.docs.map(d=>({...d.data(),id:d.id}));
     else{if(col==='ranges')D.ranges={};for(const d of s.docs){if(col==='treino'&&tSujo&&d.id===T.q)continue;aplica(col,d.id,d.data());}}
     if(!s.metadata.fromCache)falta.delete(col);
     if(!falta.size&&!pronto){clearTimeout(t);pronto=true;modo='conta';avisa('');buscaEu();}
@@ -146,7 +146,7 @@ function painel(R){
   $('pP').textContent=p1(pct(R.S))+'%';$('pC').textContent=V.length+' combinações';
   let fil=null;
   if(M.filtro){fil={};if(M.filtro.S)for(const x of M.filtro.S)fil[x]=1;else if(bd.length>=3){for(const c of V){if(tipoDe(c,bd)===M.filtro.t){const k=maoDe(...c);fil[k]=(fil[k]||0)+1/COMBOS[k].length;}}}}
-  $('grade').innerHTML=gradeHTML(R.S,CLS[R.a],R.outros&&{S:R.outros,c:R.a==='tres'?'cp':'cr'},eu,mortas,fil);
+  $('gradeR').innerHTML=gradeHTML(R.S,CLS[R.a],R.outros&&{S:R.outros,c:R.a==='tres'?'cp':'cr'},eu,mortas,fil);
   const L=[[CLS[R.a],{abriu:'Abre raise',tres:'Dá 3-bet',pagou:'Paga',pagaai:'Paga o all-in',limp:'Dá limp',allin:'Vai all-in'}[R.a]]];if(R.outros)L.push([R.a==='tres'?'cp':'cr',R.a==='tres'?'Só pagaria':'Daria 3-bet']);
   $('leg').innerHTML=L.map(([c,t],k)=>`<span><i style="background:var(--${c==='cr'?'sobe':c==='cp'?'paga':'ficha'});opacity:${k?.4:1}"></i>${t}</span>`).join('')+(eu>=0?'<span><i style="box-shadow:inset 0 0 0 2px #fff"></i>Sua mão</span>':'');
   $('edita').textContent=M.edita?'Terminar ajuste':'Ajustar este range';$('edita').setAttribute('aria-pressed',M.edita);$('volta').hidden=!R.ed;
@@ -164,25 +164,25 @@ function painel(R){
     $('made').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.t;M.filtro=M.filtro?.t===k?null:{t:k};painel(rangeDe(M.sel));};}
 }
 $('table').onclick=e=>{const s=e.target.closest('.seat'),c=e.target.closest('[data-c]');
-  if(s){M.sel=+s.dataset.s;M.filtro=null;M.edita=false;mesa();}else if(c){slotAt=+c.dataset.c;baralho();$('dCartas').showModal();}};
-$('grade').onclick=async e=>{const b=e.target.closest('button');if(!b||!M.edita)return;const R=rangeDe(M.sel),i=+b.dataset.i;R.S.has(i)?R.S.delete(i):R.S.add(i);
+  if(s){M.sel=+s.dataset.s;M.filtro=null;M.edita=false;mesa();}else if(c){BA=M;slotAt=+c.dataset.c;baralho();$('dCartas').showModal();}};
+$('gradeR').onclick=async e=>{const b=e.target.closest('button');if(!b||!M.edita)return;const R=rangeDe(M.sel),i=+b.dataset.i;R.S.has(i)?R.S.delete(i):R.S.add(i);
   try{await grava('ranges',chave(M.sel,R.a),{m:[...R.S].map(x=>MAOS[x])});}catch(x){avisa(x.message);}};
 $('edita').onclick=()=>{M.edita=!M.edita;M.filtro=null;mesa();};
 $('volta').onclick=async()=>{try{await grava('ranges',chave(M.sel,rangeDe(M.sel).a),null);}catch(x){avisa(x.message);}};
 $('mEu').onclick=()=>{M.eu=M.eu===M.sel?null:M.sel;mesa();};
 $('mLimpa').onclick=()=>{M.ac={};M.est={};M.eus=[null,null];M.mesa=[null,null,null,null,null];M.filtro=null;M.edita=false;mesa();};
-let slotAt=0;
-const pega=k=>k<2?M.eus[k]:M.mesa[k-2],bota=(k,c)=>{if(k<2)M.eus[k]=c;else M.mesa[k-2]=c;};
+let slotAt=0,BA=M;const mudouCarta=()=>{if(BA===M)mesa();else{H.fez=H.mesa.filter(c=>c!=null).length===3&&!HR?'':H.fez;HR=null;HS=false;maos();}};
+const pega=k=>k<2?BA.eus[k]:BA.mesa[k-2],bota=(k,c)=>{if(k<2)BA.eus[k]=c;else BA.mesa[k-2]=c;};
 function baralho(){
   const l=['Sua mão','Sua mão','Flop','Flop','Flop','Turn','River'];
   $('dcT').textContent='Escolha: '+l[slotAt];
   $('dcS').innerHTML=[0,1,2,3,4,5,6].map(k=>slot(pega(k),k).replace('class="','style="'+(k===slotAt?'outline:4px solid var(--ficha);':'')+(k===2||k===5||k===6?'margin-left:7px':'')+'" class="')).join('');
-  const us=conhecidas();let h='';for(let s=0;s<4;s++)for(let r=12;r>=0;r--){const c=r*4+s;h+=`<button type="button" class="crt n${s}" data-k="${c}" ${us.includes(c)?'disabled':''} aria-label="${RK[12-r]} de ${['espadas','copas','ouros','paus'][s]}">${cartaIn(c)}</button>`;}
+  const us=[...BA.eus,...BA.mesa].filter(c=>c!=null);let h='';for(let s=0;s<4;s++)for(let r=12;r>=0;r--){const c=r*4+s;h+=`<button type="button" class="crt n${s}" data-k="${c}" ${us.includes(c)?'disabled':''} aria-label="${RK[12-r]} de ${['espadas','copas','ouros','paus'][s]}">${cartaIn(c)}</button>`;}
   $('dcD').innerHTML=h;
 }
-$('dcD').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;bota(slotAt,+b.dataset.k);let k=[0,1,2,3,4,5,6].find(x=>x>slotAt&&pega(x)==null);if(k!=null)slotAt=k;M.filtro=null;baralho();mesa();};
-$('dcS').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c;if(k===slotAt||pega(k)!=null)bota(k,null);slotAt=k;baralho();mesa();};
-$('dcL').onclick=()=>{M.eus=[null,null];M.mesa=[null,null,null,null,null];slotAt=0;M.filtro=null;baralho();mesa();};
+$('dcD').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;bota(slotAt,+b.dataset.k);let k=[0,1,2,3,4,5,6].find(x=>x>slotAt&&pega(x)==null);if(k!=null)slotAt=k;M.filtro=null;baralho();mudouCarta();};
+$('dcS').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c;if(k===slotAt||pega(k)!=null)bota(k,null);slotAt=k;baralho();mudouCarta();};
+$('dcL').onclick=()=>{BA.eus=[null,null];BA.mesa=[null,null,null,null,null];slotAt=0;M.filtro=null;baralho();mudouCarta();};
 
 // ================= TREINO =================
 const T={m:'abrir',q:'p1',at:null,seq:0};let tSujo=false,tRel=0;
@@ -477,8 +477,127 @@ $('perfil').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=
   else if('sai' in d){if(window.FT){FT.sair();return;}E.q=null;try{localStorage.removeItem('ft_eu');}catch(x){}desenha();}
   else if(d.ir){if(d.ir==='grade'){G.d=hoje();G.q=E.q;}else if(!tSujo)T.q=E.q;location.hash=d.ir;}};
 
+// ================= REVISAR MÃO =================
+const ACS=[['f','Foldei'],['c','Paguei'],['r','Aumentei'],['a','All-in'],['k','Dei check'],['b','Apostei']],NAC={f:'fold',c:'pagar',r:'aumentar',a:'all-in',k:'check',b:'apostar'};
+const R0={tn:'',tp:'Normal',tam:8,nv:'',bb:'',an:'',st:'',re:'',pg:'',si:'',bi:'',bv:'',eus:[null,null],mesa:[null,null,null,null,null],eu:null,ag:null,ac:'nada',sz:'',sv:'',es:'padrao',pt:'',ap:'',fez:'',res:'',o:''};
+let H={...R0},HR=null,HF='todas',HS=false;
+const CTX=['tn','tp','tam','nv','bb','an','st','re','pg','si','bi'];
+try{const s=JSON.parse(localStorage.getItem('ft_ctx')||'null');if(s)for(const k of CTX)if(k in s)H[k]=s[k];}catch(e){}
+const CAMPOS={hTn:'tn',hNv:'nv',hBb:'bb',hAn:'an',hSt:'st',hRe:'re',hPg:'pg',hSi:'si',hBi:'bi',hBv:'bv',hSz:'sz',hSv:'sv',hPt:'pt',hAp:'ap',hO:'o'};
+const faseDe=(re,pg)=>!re||!pg?null:re<=pg?(re<=9?['Mesa final',1.3]:['Já premiado',1.1]):re/pg<=1.05?['Na bolha',1.5]:re/pg<=1.3?['Perto da bolha',1.25]:re/pg<=2?['Meio do torneio',1.1]:['Longe do ITM',1.03];
+const topo=p=>{const S=new Set();let c=0;for(const i of ORDEM){if(c/13.26>=p)break;S.add(i);c+=COMBOS[i].length;}return S;};
+function eqLista(eu,mesa,L,N=16000){ // equity contra combos com peso [c,d,peso]
+  const nb=mesa.length,A=[...eu,...mesa,0,0,0,0,0].slice(0,7),V=[0,0,...mesa,0,0,0,0,0].slice(0,7),us=new Uint8Array(52);let s=0,n=0,tw=0;const ac=L.map(x=>tw+=x[2]);if(!tw)return null;
+  for(let k=0;k<N;k++){const r=Math.random()*tw;let a=0,b=ac.length-1;while(a<b){const m=a+b>>1;ac[m]>r?b=m:a=m+1;}const v=L[a];us.fill(0);for(const c of eu)us[c]=1;for(const c of mesa)us[c]=1;us[v[0]]=us[v[1]]=1;V[0]=v[0];V[1]=v[1];
+    for(let j=2+nb;j<7;j++){let c;do c=Math.random()*52|0;while(us[c]);us[c]=1;A[j]=V[j]=c;}const x=forca(A,7),y=forca(V,7);s+=x>y?1:x===y?.5:0;n++;}
+  return s/n;}
+function falta(){const nm=NOMES[H.tam],L=[],bd=H.mesa.filter(c=>c!=null).length;
+  if(!(num(H.bb)>0))L.push('o big blind');if(!(num(H.st)>0))L.push('seu stack');if(H.eus.some(c=>c==null))L.push('suas cartas');if(H.eu==null)L.push('sua posição');
+  if(H.ac!=='nada'&&H.ag==null)L.push('a posição do agressor');if(['raise','tres'].includes(H.ac)&&!(num(H.sz)>0))L.push('o tamanho do aumento dele');if(H.ac==='allin'&&!(num(H.sv)>0))L.push('o stack dele');
+  if(bd===1||bd===2)L.push('o flop completo');if(bd>=3&&!(num(H.pt)>0))L.push('o pote');if(!H.fez)L.push('o que você fez');return L;}
+// tudo em big blinds; EV medido contra desistir (0)
+function analisa(h){
+  const nm=NOMES[h.tam],bb=num(h.bb),S=num(h.st)/bb,SV=num(h.sv)>0?num(h.sv)/bb:S,ante=(num(h.an)||0)*h.tam/bb,ef=Math.min(S,SV),bE=h.tam-1-h.eu,bA=h.ag==null?null:h.tam-1-h.ag,mao=maoDe(...h.eus),bd=h.mesa.filter(c=>c!=null),post=b=>b===0?1:b===1?.5:0;
+  const fs=faseDe(num(h.re),num(h.pg)),cobre=S>=SV;let bf=fs?fs[1]:1;if(S>=SV*2)bf=1+(bf-1)/2;
+  const bty=h.tp!=='Normal'&&cobre&&num(h.bi)>0&&num(h.si)>0&&num(h.bv)>0?num(h.si)/bb/3*num(h.bv)/num(h.bi):0;
+  const R={ev:{},pq:[],nota:'',eq:null,pre:null},pc=v=>Math.round(v*100)+'%',b1=v=>p1(v)+' bb';
+  if(fs)R.pq.push(`${fs[0]}: ${num(h.re)} jogadores para ${num(h.pg)} vagas pagas.`+(bf>1.04?` Perder fichas aqui pesa ${p1((bf-1)*100)}% a mais do que ganhar.`:''));
+  if(h.tp!=='Normal')R.pq.push(bty?`Você cobre ele: o bounty vale perto de ${b1(bty)} para você.`:cobre?'Preencha os três campos de bounty para a conta incluir o prêmio dele.':'Ele cobre você, então o bounty dele não está em jogo.');
+  const fim=(best,txt)=>{R.best=best;R.txt=txt;const f=h.fez,E=R.ev,ev=x=>x in E?E[x]:x==='r'&&'a'in E?E.a:x==='b'&&'r'in E?E.r:null,mel=Math.max(...Object.values(E).filter(v=>v!=null),-1e9),eu=ev(f);
+    if(Object.keys(E).length>1&&eu!=null){R.custo=Math.max(0,c2(mel-eu));R.ok=f===best||R.custo<=(R.folga||.15);}else{R.ok=f===best||(best==='r'&&f==='a'&&S<=20)||(best==='a'&&f==='r'&&S<=12);R.custo=null;}return R;};
+  // ---- depois do flop
+  if(bd.length>=3){
+    let V=h.ac==='raise'?abrir(Math.max(1,bA),SV):h.ac==='tres'?defender(bA,Math.max(1,bE)).tres:h.ac==='limp'?ler(LIMP):h.ac==='allin'?nash(ef,Math.max(1,bA),0):h.ag!=null&&bA<bE?defender(bA,Math.max(1,bE)).paga:topo(25);
+    V=estilo(V,h.es);const P=num(h.pt)/bb,A=(num(h.ap)||0)/bb,L=vivos(V,[...h.eus,...bd]).map(c=>{const t=tipoDe(c,bd),g=A/P;const w=!A?(t<=2?.6:1):t<=4?1:t===6||t===7?.7:t===5?Math.max(.15,.75-.6*g):(h.es==='loose'?.4:h.es==='tight'?.12:.25);return [c[0],c[1],w];});
+    R.eq=eqLista(h.eus,bd,L);if(R.eq==null){R.erro='Com essas cartas, ele não teria nenhuma mão possível. Confira o board.';return R;}
+    const rv=bd.length===5,q=R.eq*(rv?1:.92);
+    if(A>0){const pg=Math.min(A,S);R.pre=pg*bf/(P+A+(pg>=S?bty:0)+pg*bf);R.ev={f:0,c:c2(q*(P+A+(pg>=ef?bty:0))-(1-q)*pg*bf)};
+      R.pq.unshift(`Pagar ${b1(pg)} em um pote de ${b1(P+A)} pede ${pc(R.pre)}. Contra as mãos com que ele aposta assim, você tem ${pc(R.eq)}.`);
+      if(R.eq>=.68){R.ev={};R.nota='Mão forte: aumentar por valor rende mais do que só pagar.';return fim(S<=(P+A)*1.5?'a':'r','Aumente por valor');}
+      return R.ev.c>0?fim('c','Pague'):fim('f','Desista');}
+    R.pq.unshift(`Ninguém apostou ainda. Contra o que ele costuma ter aqui, você ganha ${pc(R.eq)}.`);R.nota='Sem aposta na frente, a recomendação é uma orientação simples, não uma conta exata.';
+    return R.eq>=.6?fim(S<=P*1.2?'a':'b','Aposte por valor'):fim('k',R.eq>=.42?'Dê check e controle o pote':'Dê check e desista se ele apostar forte');
+  }
+  // ---- antes do flop
+  if(h.ac==='nada'){
+    if(bE===0){R.pq.unshift('Todos foldaram até o big blind: o pote já é seu.');return fim('k','O pote é seu');}
+    if(S<=15){const N=nash(S,bE,0),d=N.has(mao);R.S=N;R.c='ca';R.pq.unshift(`Com ${b1(S)} no ${nm[h.eu]}, o equilíbrio é all-in com ${p1(pct(N))}% das mãos. ${MAOS[mao]} ${d?'entra':'fica fora'}.`);if(bf>1.2)R.nota='A conta é em fichas. Perto da bolha, tire as mãos mais fracas da ponta do range.';return fim(d?'a':'f',d?'All-in':'Desista');}
+    const N=abrir(bE,S),d=N.has(mao);R.S=N;R.c='cr';R.pq.unshift(`No ${nm[h.eu]} com ${b1(S)}, abra ${p1(pct(N))}% das mãos. ${MAOS[mao]} ${d?'entra':'fica fora'}.`);return fim(d?'r':'f',d?'Abra com raise de 2 a 2,5 bb':'Desista');}
+  if(h.ac==='limp'){const N=abrir(Math.min(8,Math.max(1,bE)+2),S),d=N.has(mao);R.S=N;R.c='cr';R.pq.unshift(`Ele só pagou o blind, sinal de mão média ou fraca. Aumente para isolar com ${p1(pct(N))}% das mãos. ${MAOS[mao]} ${d?'entra':'fica fora'}.`);return S<=15&&d?fim('a','All-in para isolar'):fim(d?'r':bE===0?'k':'f',d?'Aumente para 4 bb ou mais':bE===0?'Dê check e veja o flop':'Desista');}
+  const all=h.ac==='allin',tres=h.ac==='tres',vb=Math.max(all?SV:num(h.sz)/bb,1);
+  if(all){
+    const V=estilo(nash(Math.min(20,SV),Math.max(1,bA),0),h.es),pg=Math.min(SV,S)-post(bE),pot=1.5+ante-post(bA)+Math.min(SV,S);R.S=V;R.c='ca';R.eq=equidade(h.eus,[],[V]);R.pre=pg*bf/(pot+bty+pg*bf);R.ev={f:0,c:c2(R.eq*(pot+bty)-(1-R.eq)*pg*bf)};
+    R.pq.unshift(`Pagar ${b1(pg)} para ganhar ${b1(pot)}${bty?' mais o bounty':''} pede ${pc(R.pre)}. Contra o all-in do ${nm[h.ag]} (${p1(pct(V))}% das mãos), ${MAOS[mao]} tem ${pc(R.eq)}.`);if(SV>20)R.nota='Com mais de 20 bb, o range de all-in dele é só uma estimativa.';if(h.fez==='a'||h.fez==='r')h={...h,fez:'c'};
+    return R.ev.c>0?fim('c','Pague o all-in'):fim('f','Desista');}
+  // raise (ou 3-bet em cima do seu raise)
+  const V=estilo(tres?defender(bA,Math.max(1,bE)).tres:abrir(Math.max(1,bA),SV),h.es),meu=tres?Math.min(2.2,S):post(bE),pot=1.5+ante-post(bA)-(tres?post(bE):0)+vb+(tres?meu:0),pg=Math.max(0,Math.min(vb,S)-meu);R.S=V;R.c='cr';
+  R.eq=equidade(h.eus,[],[V]);const fora=tres?bA>bE?false:true:bE<=1,rz=(bE===0?.88:fora?.8:.92)*(MAOS[mao][2]==='o'?.93:1),q=R.eq*rz,bc=1+(bf-1)*Math.min(1,pg/S*2);R.pre=pg*bc/(pot+pg*bc);
+  R.pq.unshift(`O ${nm[h.ag]} ${tres?'dá 3-bet':'abre'} com cerca de ${p1(pct(V))}% das mãos. Contra isso, ${MAOS[mao]} tem ${pc(R.eq)}; pagar ${b1(pg)} pede ${pc(R.pre)}.`);
+  const d=tres?null:defender(bE,Math.max(1,bA));
+  if(ef>30){
+    if(tres){const v4=['AA','KK','QQ','AKs','AKo'].includes(MAOS[mao]);R.nota='Stack fundo: a recomendação usa a chance da mão e o preço, sem conta de EV.';return v4?fim('r','Aumente de novo (4-bet)'):fim(q>=R.pre+.04?'c':'f',q>=R.pre+.04?'Pague':'Desista');}
+    const x=d.tres.has(mao)?'r':d.paga.has(mao)?'c':'f';R.pq.push(`No nosso range de defesa do ${nm[h.eu]}, ${MAOS[mao]} ${{r:'vai de 3-bet',c:'paga',f:'é fold'}[x]}.`);R.nota='Referência aproximada, montada à mão, não saiu de um solver.';return fim(x,{r:'Dê 3-bet',c:'Pague',f:'Desista'}[x]);}
+  const t=ef<=12?30:ef<=20?20:14,meuR=new Set([...topo(tres?t*.7:t),...(d?d.tres:[])]),ris=ef-meu,cai=Math.max(0,ef-vb),op=cai*bf/(pot+ris+cai*bf);
+  const mortas=new Set(h.eus);let tot=0,pag=new Set(),np=0;for(const i of V){const L=COMBOS[i].filter(c=>!mortas.has(c[0])&&!mortas.has(c[1]));if(!L.length)continue;tot+=L.length;if((equidade(L[0],[],[meuR],500)??0)>=op){pag.add(i);np+=L.length;}}
+  const fo=tot?1-np/tot:0,e=pag.size?equidade(h.eus,[],[pag])??0:0;
+  R.ev={f:0,c:c2(q*pot-(1-q)*pg*bc),a:c2(fo*pot+(1-fo)*(e*(pot+cai+bty)-(1-e)*ris*bf))};if(ef<=12)delete R.ev.c;
+  R.pq.push(`Se você for all-in, ele desiste perto de ${pc(fo)} das vezes. Quando paga, você tem ${pc(e)}.`);if(ef<=12)R.pq.push('Com até 12 bb, só pagar gasta fichas demais: é all-in ou fold.');
+  R.nota='EV estimado: supõe como ele paga o all-in e quanto a sua mão rende depois do flop.';
+  let m=Object.entries(R.ev).sort((x,y)=>y[1]-x[1])[0][0];if(ef>15){R.folga=1;if(m==='a'&&d?.paga.has(mao)&&R.ev.c>0&&R.ev.a-R.ev.c<=1.2){m='c';R.pq.push('Pagar e ir all-in ficam próximos aqui; pagar arrisca menos.');}}return fim(m,{f:'Desista',c:'Pague',a:'All-in'}[m]);
+}
+function maos(){
+  const nm=NOMES[H.tam],bb=num(H.bb),st=num(H.st),bd=H.mesa.filter(c=>c!=null).length,fs=faseDe(num(H.re),num(H.pg)),re=()=>{HR=null;HS=false;maos();};
+  for(const e in CAMPOS)if(document.activeElement!==$(e))$(e).value=H[CAMPOS[e]];
+  chips($('hTp'),[['Normal','Normal'],['Bounty','Bounty'],['Mystery','Mystery']],H.tp,v=>{H.tp=v;re();});$('hBty').hidden=H.tp==='Normal';
+  chips($('hTam'),[[2,'2'],[3,'3'],[6,'6'],[8,'8'],[9,'9']],H.tam,v=>{const o=nm,n=NOMES[+v],m=i=>i==null?null:n.indexOf(o[i])<0?null:n.indexOf(o[i]);H.eu=m(H.eu);H.ag=m(H.ag);H.tam=+v;re();});
+  $('hInfo').textContent=(bb>0&&st>0?`Você tem ${p1(st/bb)} bb. `:'')+(fs?fs[0]+(num(H.re)>num(H.pg)?`: faltam ${num(H.re)-num(H.pg)} para o ITM.`:'.'):'');
+  $('hEus').innerHTML=H.eus.map((c,k)=>slot(c,k)).join('');$('hBd').innerHTML=H.mesa.map((c,k)=>slot(c,k+2)).join('');
+  chips($('hMp'),nm.map((n,i)=>[i,n]),H.eu,v=>{H.eu=+v;if(H.ag===H.eu)H.ag=null;re();});
+  chips($('hAc'),[['nada','Ninguém entrou'],['limp','Deu limp'],['raise','Abriu raise'],['tres','Deu 3-bet no meu raise'],['allin','Foi all-in']],H.ac,v=>{H.ac=v;if(H.ag!=null&&H.eu!=null&&((v==='raise'&&H.ag>H.eu)||(v==='tres'&&H.ag<H.eu)))H.ag=null;re();});
+  $('hAgB').hidden=H.ac==='nada'&&bd<3;chips($('hAg'),nm.map((n,i)=>[i,n,i===H.eu||(H.eu!=null&&((['raise','limp','allin'].includes(H.ac)&&i>H.eu)||(H.ac==='tres'&&i<H.eu)))]),H.ag,v=>{H.ag=+v;re();});
+  chips($('hEs'),[['tight','Tight'],['padrao','Padrão'],['loose','Solto']],H.es,v=>{H.es=v;re();});$('hSzB').hidden=!['raise','tres'].includes(H.ac);$('hPos').hidden=bd<3;
+  const pos=bd>=3,AC=ACS.filter(([k])=>pos?(num(H.ap)>0?'fcra':'kba').includes(k):H.ac==='nada'||H.ac==='limp'?(H.eu===H.tam-1?'kra':'fcra').includes(k):H.ac==='allin'?'fc'.includes(k):'fcra'.includes(k));if(H.fez&&!AC.some(([k])=>k===H.fez))H.fez='';chips($('hFez'),AC,H.fez,v=>{H.fez=v;re();});
+  const F=falta();$('hVer').disabled=!!F.length;$('hFal').textContent=F.length?'Falta: '+F.join(', ')+'.':'';
+  veredito();listaMaos();
+}
+function veredito(){
+  const el=$('hOut');if(!HR){el.innerHTML='<div class="hvz"><img src="ficha.png" alt="" width="110" height="110"><h3>O que você deveria ter feito?</h3><p>Preencha a mão ao lado, diga o que você fez e veja a análise.</p></div>';return;}
+  if(HR.erro){el.innerHTML=`<p class="erro">${esc(HR.erro)}</p>`;return;}
+  const r=HR,E=Object.entries(r.ev),mx=Math.max(.5,...E.map(([,v])=>Math.abs(v)));
+  el.innerHTML=`<div class="hv ${r.ok?'':'ruim'}"><span>${r.ok?'Você acertou':'Dava para fazer melhor'}</span><h2>${esc(r.txt)}</h2><p>Você escolheu ${NAC[H.fez]}${r.custo>.15?`, que custou cerca de ${p1(r.custo)} bb${num(H.bb)>0?` (${Math.round(r.custo*num(H.bb)).toLocaleString('pt-BR')} fichas)`:''}`:''}.</p></div>
+  ${r.eq!=null?`<div class="nums" style="margin:16px 0"><div><b>${Math.round(r.eq*100)}%</b>sua chance</div>${r.pre!=null?`<div><b>${Math.round(r.pre*100)}%</b>precisava para pagar</div>`:''}</div>`:''}
+  ${E.length>1?`<h3>Quanto rende cada opção</h3><div class="brs" style="--c:78px">${E.sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="br hb"><span>${{f:'Fold',c:'Pagar',a:'All-in',r:'Aumentar'}[k]}</span><i><i style="${v>=0?'left:50%':'right:50%'};width:${Math.abs(v)/mx*50}%;background:var(--${v>=0?'ganha':'perde'})"></i><u style="left:50%"></u></i><b class="${cor(v)}">${v>0?'+':v<0?'−':''}${p1(Math.abs(v))}</b></div>`).join('')}</div><p class="mudo" style="margin-top:6px">Em big blinds, comparado com foldar.</p>`:''}
+  <h3 style="margin-top:18px">Por quê</h3><ul class="pqs">${r.pq.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${r.nota?`<p class="mudo">${esc(r.nota)}</p>`:''}
+  ${r.S?`<details><summary>${H.ac==='nada'||H.ac==='limp'?'Ver o range recomendado':'Ver o range dele'}</summary><div class="gr" style="margin-top:10px">${gradeHTML(r.S,r.c,null,maoDe(...H.eus))}</div></details>`:''}
+  <div class="ch" style="margin-top:18px"><button class="bt ouro" type="button" id="hSalva"${HS?' disabled':''}>${HS?'Mão salva':'Salvar nas minhas mãos'}</button><button class="bt" type="button" id="hNova">Revisar outra mão</button></div><p class="erro" id="hErr" role="alert"></p>`;
+  $('hNova').onclick=()=>{const k={};for(const c of CTX)k[c]=H[c];H={...R0,...k,eus:[null,null],mesa:[null,null,null,null,null]};HR=null;HS=false;maos();$('maos').scrollIntoView();};
+  $('hSalva').onclick=async()=>{const b=$('hSalva');b.disabled=true;try{const q=E_q();if(!q)throw new Error('Escolha seu perfil primeiro.');await grava('maos',novoId(),{...H,d:hoje(),q,ts:Date.now(),best:HR.best,txt:HR.txt,ok:!!HR.ok,cu:HR.custo??null});HS=true;maos();}catch(x){$('hErr').textContent=x.message;b.disabled=false;}};
+}
+const E_q=()=>E.q;
+const minhas=()=>D.maos.filter(m=>m.q===E.q).sort((a,b)=>(b.ts||0)-(a.ts||0));
+function listaMaos(){
+  const L=minhas(),er=L.filter(m=>!m.ok),V=HF==='erros'?er:L,cu=c2(er.reduce((a,m)=>a+(m.cu||0),0)),pp={};for(const m of er){const k=(NOMES[m.tam]||[])[m.eu]||'?';pp[k]=(pp[k]||0)+1;}const pior=Object.entries(pp).sort((a,b)=>b[1]-a[1])[0];
+  $('hSum').innerHTML=L.length?`<div><b>${L.length}</b>${L.length===1?'mão revisada':'mãos revisadas'}</div><div><b>${Math.round((L.length-er.length)/L.length*100)}%</b>de acerto</div><div><b>${p1(cu)} bb</b>perdidos em erros</div>${pior?`<div><b>${esc(pior[0])}</b>posição com mais erros</div>`:''}`:'';
+  chips($('hFi'),[['todas',`Todas (${L.length})`],['erros',`Erros (${er.length})`]],HF,v=>{HF=v;listaMaos();});
+  $('hLs').innerHTML=V.length?V.slice(0,100).map(m=>{const nm=NOMES[m.tam]||[];return `<div class="hl"><button type="button" data-ab="${esc(m.id)}"><span class="lin">${m.eus.map(c=>cartaHTML(c)).join('')}</span><span><strong>${esc(nm[m.eu]||'')}${m.ag!=null?' contra '+esc(nm[m.ag]||''):''}</strong><small>${esc(m.tn||'Torneio')}, ${dt(m.d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}. Você: ${NAC[m.fez]||''}. Melhor: ${esc((m.txt||'').toLowerCase())}</small></span><b class="${m.ok?'pos':'neg'}">${m.ok?'Certo':m.cu>.15?'−'+p1(m.cu)+' bb':'Errado'}</b></button><button type="button" class="bt" data-ap="${esc(m.id)}" aria-label="Apagar mão">Apagar</button></div>`;}).join(''):`<p class="mudo">${L.length?'Nenhum erro salvo.':'As mãos que você salvar aparecem aqui. Só você vê as suas.'}</p>`;
+}
+$('hLs').onclick=async e=>{const a=e.target.closest('[data-ab]'),x=e.target.closest('[data-ap]');
+  if(a){const m=D.maos.find(y=>y.id===a.dataset.ab);H={...R0};for(const k in R0)if(m[k]!==undefined)H[k]=m[k];H.eus=[...m.eus];H.mesa=[...m.mesa];HR=analisa(H);HS=true;maos();$('hOut').scrollIntoView({block:'center'});}
+  if(x){if(x.textContent==='Apagar'){x.textContent='Apagar mesmo?';return;}try{await grava('maos',x.dataset.ap,null);}catch(y){avisa(y.message);}}};
+for(const e in CAMPOS)$(e).oninput=ev=>{H[CAMPOS[e]]=ev.target.value;HR=null;HS=false;if(e==='hAp')H.fez='';try{localStorage.setItem('ft_ctx',JSON.stringify(Object.fromEntries(CTX.map(k=>[k,H[k]]))));}catch(x){}maos();};
+$('hVer').onclick=()=>{for(const e in CAMPOS)if(!['hTn','hO','hNv'].includes(e)&&isNaN(num(H[CAMPOS[e]]))){$('hFal').textContent='Confira os números: use só algarismos.';return;}HR=analisa(H);HS=false;maos();$('hOut').scrollIntoView({block:'nearest'});};
+$('hEus').onclick=$('hBd').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;BA=H;slotAt=+c.dataset.c;baralho();$('dCartas').showModal();};
+
+// vídeo da sessão: aberto direto do aparelho, nada é enviado
+let vUrl=null,vMs=[];
+const vTempo=s=>{s=Math.floor(s);const m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return s>=3600?Math.floor(s/3600)+':'+String(m).padStart(2,'0')+':'+x:m+':'+x;};
+const vMarcas=()=>{$('vL').innerHTML=vMs.map(t=>`<button type="button" data-t="${t}">Mão em ${vTempo(t)}</button>`).join('');};
+$('vF').onchange=e=>{const f=e.target.files[0];if(!f)return;if(vUrl)URL.revokeObjectURL(vUrl);vUrl=URL.createObjectURL(f);vMs=[];vMarcas();$('vV').src=vUrl;$('vB').hidden=false;$('vT').textContent=f.name;};
+$('vV').onerror=()=>{if(vUrl)$('vT').textContent='Este navegador não abre esse formato. Grave em MP4 e tente de novo.';};
+$('vB').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=$('vV');if(b.dataset.p)v.currentTime=Math.max(0,v.currentTime+ +b.dataset.p);else if(b.dataset.t){v.currentTime=+b.dataset.t;v.pause();}else if(b.id==='vM'){v.pause();const t=Math.floor(v.currentTime);if(!vMs.includes(t))vMs.push(t);vMs.sort((x,y)=>x-y);vMarcas();if(!H.o){H.o='Vídeo em '+vTempo(t);maos();}}};
+
 // ================= NAVEGAÇÃO =================
-const TELAS={perfil,mesa,treino,grade,banca,carreiras,premios};let tela='mesa';
+const TELAS={perfil,mesa,treino,maos,grade,banca,carreiras,premios};let tela='mesa';
 function desenha(){topoEu();TELAS[tela]();}
 function vai(){const h=location.hash.slice(1);tela=TELAS[h]?h:'perfil';for(const s of document.querySelectorAll('.tela'))s.hidden=s.id!==tela;for(const a of document.querySelectorAll('nav a,.meu'))a.hash.slice(1)===tela?(a.setAttribute('aria-current','page'),a.scrollIntoView({inline:'center',block:'nearest'})):a.removeAttribute('aria-current');desenha();scrollTo(0,0);}
 addEventListener('hashchange',vai);
