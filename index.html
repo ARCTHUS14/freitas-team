@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ifdaoztcofmsahrqzjom.supabase.co; connect-src 'self' https://ifdaoztcofmsahrqzjom.supabase.co wss://ifdaoztcofmsahrqzjom.supabase.co; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freitas Team Poker</title>
+<link rel="icon" href="ficha.png"><link rel="apple-touch-icon" href="ficha.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d0b0a"><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Marca Freitas Team: preto, dourado e vermelho da logo, marfim das cartas. Paleta única nos dois temas. */
+:root{color-scheme:dark;--bg:#0d0b0a;--pano:#1b1714;--pano2:#2b2420;--fio:#463a30;--ink:#fff6e8;--mudo:#c3b39d;--feltro:#b3122d;--ficha:#e8b95f;--preto:#0d0b0a;--marfim:#fff8ec;--sobe:#ff6b57;--paga:#37c8a5;--ganha:#4fd6a4;--perde:#ff7d73;--tit:"Big Shoulders Display",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--tit);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}h2{font-size:clamp(30px,5vw,42px)}h3{font-size:23px}
+p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ficha);outline-offset:2px}[hidden]{display:none!important}
+.w{max-width:1240px;margin:auto;padding:0 16px}.mudo{color:var(--mudo);font-size:14px}.pos{color:var(--ganha)}.neg{color:var(--perde)}
+.bt{min-height:44px;padding:9px 18px;border:0;border-radius:10px;background:var(--pano2);font-weight:600}.bt:hover{background:var(--fio)}.bt.ouro{background:var(--ficha);color:var(--preto);font-weight:700}.bt.ouro:hover{background:#f5cf83}.bt:disabled{opacity:.45;cursor:default}
+.ch{display:flex;flex-wrap:wrap;gap:6px}.ch button{min-height:40px;padding:6px 13px;border:1px solid var(--fio);border-radius:99px;background:none;font-size:14.5px;font-weight:600}.ch button:hover{background:var(--pano2)}.ch button[aria-pressed=true]{background:var(--marfim);border-color:var(--marfim);color:var(--preto)}.ch button:disabled{opacity:.35;cursor:default}
+.cx{background:var(--pano);border-radius:16px;padding:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="fora">
+<style>
+.fora>header,.fora>main,.fora>#aviso{display:none!important}
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:linear-gradient(#a8112b,#5f0a19)}#login>div{width:min(420px,100%);display:grid;justify-items:center;gap:20px}#login img{width:210px;height:auto}
+#login form{width:100%;background:#0d0b0a;border-radius:20px;padding:24px;display:grid;gap:14px}#login label{display:grid;gap:5px;font-size:15px;font-weight:600}#login input{width:100%;min-height:48px;border-radius:10px;border:1px solid #7a6448;background:#1b1714;padding:9px 12px;font-size:16px}#login .lk{background:none;border:0;min-height:44px;color:var(--ficha);font-weight:600}
+</style>
+<div id="login" hidden><div><img src="logo.png" alt="Freitas Team Poker"><form id="lgF"><h2 id="lgT">Entrar</h2><label id="lgCb" hidden>Código de convite<input id="lgC" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX"></label><label>E-mail<input id="lgE" type="email" autocomplete="username" required></label><label><span id="lgSt">Senha</span><input id="lgS" type="password" autocomplete="current-password" required></label><p id="lgM" class="erro" role="alert"></p><button class="bt ouro" id="lgB">Entrar</button><button class="lk" type="button" id="lgA">Tenho um código de convite</button><p class="mudo" id="lgE2"></p></form></div></div>
+<noscript>Ative o JavaScript para entrar.</noscript>
+<style>
+header{background:var(--bg);border-bottom:1px solid var(--fio);position:sticky;top:0;z-index:9}
+header .w{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding-block:8px}
+header h1{font-size:29px;font-weight:900;white-space:nowrap;display:flex;align-items:center;gap:10px}header h1 i{font-style:normal;color:var(--ficha)}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-inline:-6px}nav a{flex:none;padding:10px 12px;border-radius:9px;color:var(--mudo);text-decoration:none;font-weight:600}nav a:hover{color:var(--ink)}nav a[aria-current]{background:var(--feltro);color:#fff}
+.meu{margin-left:auto;display:flex;align-items:center;gap:9px;min-height:46px;padding:3px 14px 3px 4px;border-radius:99px;background:var(--pano2);color:var(--ink);text-decoration:none;font-weight:600;max-width:210px}.meu span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meu:hover,.meu[aria-current]{background:var(--fio)}.meu .av{width:38px;height:38px;font-size:16px}
+@media(max-width:900px){header nav{order:3;width:100%}}@media(max-width:430px){.meu{max-width:128px;padding-right:11px}header .w{column-gap:8px}header h1{font-size:23px;gap:7px}header h1 img{width:36px;height:36px}}
+#aviso{background:var(--ficha);color:var(--preto);font-weight:600;padding:9px 0;font-size:15px}
+main.w{padding-block:22px 70px}
+@media(max-width:600px){nav a{padding:10px 7px;font-size:14px}main.w{padding-top:16px}}
+</style>
+<header><div class="w"><h1><img src="ficha.png" alt="" width="46" height="46"><span>Freitas <i>Team</i></span></h1><nav aria-label="Seções"><a href="#mesa">Mesa</a><a href="#treino">Treino</a><a href="#grade">Grade</a><a href="#banca">Financeiro</a><a href="#carreiras">Jogadores</a><a href="#premios">Prêmios</a></nav><a class="meu" href="#perfil" id="hEu"></a></div></header>
+<div id="aviso" hidden><div class="w" id="avisoT"></div></div>
+
+<main class="w">
+<style>
+.tela{scroll-margin-top:300px}
+#mesa{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:22px;align-items:start}
+.barra{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end;margin-bottom:4px}.barra .r{font-size:13.5px;color:var(--mudo);margin-bottom:4px}
+.table{position:relative;aspect-ratio:1.5;margin:26px 0 22px}
+.aro{position:absolute;inset:9% 7%;border-radius:999px;background:linear-gradient(#e8b95f,#7a5420);box-shadow:0 18px 0 -4px #050404}
+.feltro{position:absolute;inset:5% 3.4%;border-radius:999px;background:linear-gradient(#b3122d,#5f0a19);box-shadow:inset 0 0 0 2px #e8b95f88,inset 0 12px 0 #0002}
+.feltro::before{content:"";position:absolute;inset:7% 0;background:url(ficha.png) center/contain no-repeat;opacity:.2}
+.meio{position:absolute;inset:26% 18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.lin{display:flex;gap:5px;justify-content:center}
+.crt{width:clamp(31px,4.1vw,46px);aspect-ratio:.7;border:0;border-radius:6px;padding:0;background:var(--marfim);color:#1c1520;font:800 clamp(17px,2.1vw,25px)/.95 var(--tit);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 0 #0004}.crt i{font-style:normal;font-size:.82em}
+.crt.v{background:#0003;box-shadow:inset 0 0 0 2px #ffffff55;color:#ffffffaa}.crt.v:hover{background:#0005}
+.n1{color:#d3222f!important}.n2{color:#1e62d0!important}.n3{color:#12804a!important}
+.seat{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;z-index:2}
+.seat b{width:clamp(50px,6vw,68px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#0d0b0a;border:3px solid #8c6a35;font:800 clamp(16px,1.9vw,21px)/1 var(--tit);transition:transform .15s}
+.seat b.lg{font-size:clamp(13px,1.5vw,17px)}.seat:hover b{transform:scale(1.06)}.seat span{font-size:13px;font-weight:700;line-height:1.2;padding:2px 9px;border-radius:99px;background:#080706;white-space:nowrap;color:var(--mudo)}
+.seat.jogou b{background:var(--marfim);color:var(--preto);border-color:var(--marfim)}.seat.sel b{box-shadow:0 0 0 5px var(--ficha)}.seat .s3,.seat .sr{background:var(--sobe);color:#270703}.seat .sp{background:var(--paga);color:#03231b}.seat .sa{background:var(--ficha);color:var(--preto)}
+.seat em{position:absolute;right:-7px;top:-5px;width:23px;height:23px;border-radius:50%;background:#fff;color:#111;font:700 13px/23px Figtree,sans-serif;font-style:normal;text-align:center}
+.eq{background:#080706cc;border-radius:99px;padding:5px 15px;font-size:14px}.eq b{font:800 21px/1 var(--tit);color:var(--ficha)}
+.op{display:grid;gap:12px}.op .r{font-size:13.5px;color:var(--mudo);margin-bottom:5px}
+.pv{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}.pv h2 small{display:block;font:500 15px/1.35 Figtree,sans-serif;color:var(--mudo);margin-top:5px}.pv>div:last-child{text-align:right;flex:none}.pv strong{font:900 clamp(38px,6vw,52px)/.9 var(--tit);color:var(--ficha);display:block}
+.gr{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;container-type:inline-size;user-select:none}
+.gr button{aspect-ratio:1;border:0;border-radius:3px;padding:0;background:#2b2420;color:#94836f;font-weight:600;font-size:clamp(8.5px,2.75cqw,14px);line-height:1;position:relative;overflow:hidden}
+.gr .g{color:#24060a}.gr .cr{background:var(--sobe)}.gr .cp{background:var(--paga)}.gr .ca{background:var(--ficha)}.gr .f{opacity:.36}.gr .eu{outline:3px solid #fff;outline-offset:-3px;z-index:1}.gr .z{background:#2b2420;color:#94836f}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mudo);margin:9px 0 14px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.gru{display:grid;gap:1px;margin-top:14px}.gru button{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:10px;text-align:left;border:0;background:none;border-top:1px solid var(--fio);padding:9px 6px;font-size:15px;min-height:44px;align-items:center}.gru button:hover,.gru [aria-pressed=true]{background:var(--pano2)}.gru b{font-weight:600}.gru span{color:var(--mudo)}
+.brs{display:grid;gap:8px;margin-top:12px}.br{display:grid;grid-template-columns:var(--c,58px) minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:15px;background:none;border:0;padding:2px 4px;text-align:left;border-radius:6px}.br>i{height:16px;border-radius:4px;background:var(--pano2);position:relative;overflow:hidden}.br>i>i{position:absolute;inset:0 auto 0 0;background:var(--ficha);border-radius:4px}.br>i>u{position:absolute;top:0;bottom:0;width:2px;background:#fff}.br b{text-align:right;font-variant-numeric:tabular-nums}button.br:hover,button.br[aria-pressed=true]{background:var(--pano2)}button.br>i{background:#0d0b0a}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-top:20px}
+@media(max-width:860px){#mesa{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.table{aspect-ratio:1.02;margin:30px 0 26px}.aro{inset:8% 5%}.meio{inset:27% 12%}.crt{width:33px}.gru button{grid-template-columns:104px minmax(0,1fr) auto}.cx{padding:14px}}
+</style>
+<section id="mesa" class="tela">
+  <div>
+    <div class="barra"><div><div class="r">Jogadores</div><div class="ch" id="mTam"></div></div><div><div class="r">Stack (big blinds)</div><div class="ch" id="mStack"></div></div></div>
+    <div class="table" id="table"></div>
+    <div class="cx op">
+      <div><div class="r" id="mQuem"></div><div class="ch" id="mAcao"></div></div>
+      <div id="mContraB"><div class="r" id="mContraT"></div><div class="ch" id="mContra"></div></div>
+      <div><div class="r">Estilo desse jogador</div><div class="ch" id="mEstilo"></div></div>
+      <div class="ch"><button id="mEu"></button><button id="mLimpa">Limpar mesa</button></div>
+    </div>
+    <p class="mudo" style="margin-top:14px">Toque nas cartas do centro para colocar a sua mão e o board. As contas descontam as cartas que você já vê. Use para estudar fora da mesa: salas como o PokerStars proíbem esse tipo de ajuda durante o jogo.</p>
+  </div>
+  <div class="cx">
+    <div class="pv"><h2 id="pT"></h2><div><strong id="pP"></strong><span class="mudo" id="pC"></span></div></div>
+    <div class="gr" id="grade"></div><div class="leg" id="leg"></div>
+    <div class="ch"><button id="edita" aria-pressed="false">Ajustar este range</button><button id="volta" hidden>Voltar ao original</button></div>
+    <p class="mudo" id="pNota" style="margin-top:10px"></p>
+    <div class="gru" id="gru"></div>
+    <div class="dois"><div><h3 id="rkT">Chance de ele ter</h3><div class="brs" id="ranks"></div><p class="mudo" style="margin-top:8px">O risco branco é a chance de uma mão qualquer.</p></div>
+    <div id="mbB"><h3>Como ele acerta este board</h3><div class="brs" id="made" style="--c:142px"></div></div></div>
+  </div>
+</section>
+
+<style>
+#treino .g2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}
+.q{background:linear-gradient(#a8112b,#5f0a19);border-radius:20px;padding:clamp(20px,4vw,38px);text-align:center;display:grid;gap:20px;justify-items:center;min-height:430px;align-content:center}.q h2{max-width:20ch}.q .sub{font-size:17px;max-width:44ch}
+.q .crt{width:88px;font-size:50px;border-radius:12px}.q .lin{gap:10px}.resp{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.resp button{min-width:116px;min-height:54px;border:0;border-radius:12px;background:#0d0b0a;color:#fff;font:800 23px/1 var(--tit);padding:0 20px}.resp button:hover{background:#2b2420}.resp .certo{background:var(--ganha)!important;color:#03231b}.resp .errado{background:#fff;color:#b3122d;text-decoration:line-through}.resp button:disabled{cursor:default}
+.fb{background:#080706cc;border-radius:12px;padding:12px 18px;max-width:52ch}
+.nums{display:flex;flex-wrap:wrap;gap:8px 34px}.nums div{font-size:14px;color:var(--mudo)}.nums b{display:block;font:900 40px/1 var(--tit);color:var(--ink)}
+@media(max-width:860px){#treino .g2{grid-template-columns:minmax(0,1fr)}.q{min-height:390px}}
+</style>
+<section id="treino" class="tela" hidden>
+  <div class="barra" style="justify-content:space-between"><div><div class="r">O que treinar</div><div class="ch" id="tModo"></div></div><div><div class="r">Quem está treinando</div><div class="ch" id="tQuem"></div></div></div>
+  <div class="g2"><div class="q"><h2 id="qT"></h2><div class="lin" id="qC"></div><p class="sub" id="qS"></p><div class="resp" id="qR"></div><div class="fb" id="qF" hidden></div><button class="bt ouro" id="qN" hidden>Próxima</button></div>
+  <div><div class="cx"><div class="nums" id="tN"></div><h3 style="margin-top:20px">Onde você mais erra</h3><div class="brs" id="tE" style="--c:140px"></div></div>
+  <div class="cx" id="tG" style="margin-top:18px" hidden><h3 id="tGT" style="margin-bottom:12px"></h3><div class="gr" id="tGr"></div><div class="leg" id="tL" style="margin-bottom:0"></div></div></div></div>
+</section>
+
+<style>
+.sem{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr)) auto;gap:6px;margin:16px 0}.sem .bt{width:42px;padding:0;font-size:24px}.sem .d{border:0;border-radius:12px;background:var(--pano);padding:9px 4px;text-align:center;font-size:13px;color:var(--mudo);line-height:1.3}.sem .d b{display:block;font:800 25px/1.1 var(--tit);color:var(--ink)}.sem .d:hover{background:var(--pano2)}.sem .d[aria-pressed=true]{background:var(--feltro);color:#ffe3dc}.sem .d.hj b{color:var(--ficha)}.sem .d[aria-pressed=true] b{color:#fff}
+.gd{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.ag{display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:6px 14px;align-items:center;border-top:1px solid var(--fio);padding:13px 4px}.ag:first-child{border:0}.ag time{font:800 26px/1 var(--tit)}.ag p{font-size:14px;color:var(--mudo)}.ag .ac{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.ag .bt{padding:7px 13px;font-size:14.5px}.ag.jo time{color:var(--ficha)}.ag.fi{opacity:.8}.ag b.v{font:800 23px/1 var(--tit);align-self:center;white-space:nowrap}.ag strong{overflow-wrap:anywhere}
+.est{display:inline-block;border-radius:5px;font-size:13px;font-weight:700;padding:1px 7px;margin-left:6px;background:var(--ficha);color:#0d0b0a;white-space:nowrap}.est.al{background:var(--perde)}
+.ck label{display:flex;grid-template-columns:none;align-items:center;gap:12px;min-height:44px;font-weight:500;font-size:16px;border-top:1px solid var(--fio)}.ck label:first-child{border:0}.ck input{width:22px;height:22px;accent-color:#e8b95f;flex:none}
+.lim{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.lim input{width:110px;min-height:44px;border-radius:10px;border:1px solid #7a6448;background:var(--bg);padding:8px 12px;font-size:16px}
+@media(max-width:860px){.gd{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.sem{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.sem .bt{grid-row:2;grid-column:1/4;width:auto}.sem .bt:last-child{grid-column:5/8}.sem .d b{font-size:21px}.ag{grid-template-columns:56px minmax(0,1fr)}.ag time{font-size:23px}.ag .ac{grid-column:2;justify-content:flex-start}.ag b.v{grid-column:2}}
+</style>
+<section id="grade" class="tela" hidden>
+  <div class="barra" style="justify-content:space-between;align-items:center"><h2 id="gT">Grade do dia</h2><div class="ch" id="gQ" role="group" aria-label="Jogador"></div></div>
+  <div class="sem" id="gS"></div>
+  <div class="til" id="gN"></div>
+  <div class="meta" id="gL"></div>
+  <div class="gd" style="margin-top:20px"><div class="cx"><div class="barra" style="justify-content:space-between;align-items:center"><h3>Torneios do dia</h3><div class="ch"><button id="gCop">Copiar da semana passada</button></div></div><div id="gA" style="margin-top:8px"></div><button class="bt ouro" id="gF" style="margin-top:16px;width:100%">Fechar o dia na banca</button><p class="mudo" id="gFm" role="status" style="margin-top:8px"></p>
+    <h3 style="margin-top:24px">Rotina</h3><div class="ck" id="gC" style="margin-top:6px"></div></div>
+   <div class="cx"><div class="barra" style="justify-content:space-between;align-items:center"><h3>Jogos disponíveis</h3><button class="bt" data-abre="jogo">Cadastrar jogo</button></div><div class="filt"><div class="ch" id="gFi"></div><input id="gBu" type="search" placeholder="Buscar jogo ou sala" aria-label="Buscar jogo"></div><p class="mudo" id="gBn"></p><div id="gJ" style="margin-top:6px"></div></div></div>
+</section>
+
+<style>
+.topo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;align-items:end;background:linear-gradient(#a8112b,#5f0a19);border-radius:20px;padding:clamp(18px,3.4vw,34px)}.topo .big{font:900 clamp(54px,8.6vw,108px)/.9 var(--tit);white-space:nowrap;font-variant-numeric:tabular-nums}.topo p{font-size:17px;margin-top:10px}.topo .bt{min-height:52px;font-size:17px}
+.topo{align-items:center}.marca{width:clamp(130px,17vw,200px);height:auto;filter:drop-shadow(0 0 1px #e8b95f)}.val{flex:1 1 320px}.topo .bt.esc{background:#0d0b0a}
+#gB{display:block;width:100%;height:230px;margin-top:10px}
+.bg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.dia{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center;border:0;border-top:1px solid var(--fio);background:none;width:100%;text-align:left;padding:11px 6px}.dia:hover{background:var(--pano2)}.dia time{font:800 21px/1 var(--tit)}.dia time small{display:block;font:500 13px/1.4 Figtree,sans-serif;color:var(--mudo)}.dia>b{font:800 25px/1 var(--tit);white-space:nowrap}.dia p{font-size:14px;color:var(--mudo);overflow-wrap:anywhere}.tagp{background:var(--ficha);color:var(--preto);border-radius:5px;font-size:13px;font-weight:700;padding:1px 7px;margin-left:6px;white-space:nowrap}
+@media(max-width:860px){.bg{grid-template-columns:minmax(0,1fr)}.dia{gap:10px}.dia>b{font-size:21px}}
+</style>
+<style>
+.per{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:24px 0 12px}.per .nv{display:flex;align-items:center;gap:8px}.per .nv h2{min-width:min(260px,52vw);text-align:center}.per .nv button{width:46px;padding:0;font-size:24px;line-height:1}
+.til{display:grid;grid-template-columns:1.5fr repeat(4,minmax(0,1fr));gap:12px}.til div{background:var(--pano);border-radius:16px;padding:16px 18px;color:var(--mudo);font-size:14.5px}.til b{display:block;font:900 clamp(25px,3vw,34px)/1.05 var(--tit);color:var(--ink);white-space:nowrap}.til .g{background:var(--ficha);color:#2b1d05}.til .g b{color:#0d0b0a;font-size:clamp(34px,4.6vw,50px)}.til .g.ruim{background:var(--feltro);color:#ffe3dc}.til .g.ruim b{color:#fff}
+.meta{margin-top:12px;background:var(--pano);border-radius:16px;padding:14px 18px;display:grid;gap:8px}.meta p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px}.meta i{display:block;height:14px;border-radius:7px;background:var(--bg);overflow:hidden}.meta i i{background:var(--ficha);border-radius:7px}
+.tri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.col{display:flex;gap:10px;height:190px;margin-top:14px}.col div{flex:1;display:grid;grid-template-rows:1fr auto;text-align:center;font-size:13px;color:var(--mudo);gap:6px}.col span{position:relative;display:block}.col span i{position:absolute;left:12%;right:12%;border-radius:5px}.col span b{position:absolute;left:-10px;right:-10px;font-size:13px;color:var(--ink);font-weight:600}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font:800 18px/1 var(--tit);color:#fff;flex:none}.lj{display:flex;gap:12px;align-items:center;border-top:1px solid var(--fio);padding:12px 0}.lj:first-child{border:0}.lj>div:nth-child(2){flex:1}.lj p{font-size:14px;color:var(--mudo)}.lj>b{font:800 23px/1 var(--tit);white-space:nowrap}
+.filt{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:14px 0}.filt input{flex:1 1 200px;min-height:44px;border-radius:10px;border:1px solid #7a6448;background:var(--bg);padding:8px 14px;font-size:16px}
+.tot{display:flex;flex-wrap:wrap;gap:4px 24px;padding:12px 6px;border-top:2px solid var(--ficha);font-weight:600}
+@media(max-width:860px){.tri{grid-template-columns:minmax(0,1fr)}.til{grid-template-columns:repeat(2,minmax(0,1fr))}.til .g{grid-column:1/-1}}
+</style>
+<section id="banca" class="tela" hidden>
+  <div class="topo"><img class="marca" src="logo.png" alt="Freitas Team Poker"><div class="val"><div>Banca hoje</div><div class="big" id="bT">US$ 200</div><p id="bS"></p></div><div class="ch" style="gap:10px"><button class="bt ouro" data-abre="dia">Fechar o dia</button><button class="bt esc" data-abre="mov">Novo lançamento</button><button class="bt esc" data-abre="conf">Ajustes</button></div></div>
+  <div class="per"><div class="nv"><button class="bt" id="bAnt" aria-label="Período anterior">‹</button><h2 id="bRef"></h2><button class="bt" id="bProx" aria-label="Próximo período">›</button></div><div class="ch" id="bP"></div></div>
+  <div class="til" id="bN"></div>
+  <div class="meta" id="bM" hidden></div>
+  <div class="bg"><div class="cx"><h3>Evolução da banca</h3><svg id="gB" role="img" aria-label="Gráfico da banca por dia"></svg></div>
+   <div class="cx"><h3>Resultado por mês</h3><div class="col" id="bC"></div></div></div>
+  <div class="tri"><div class="cx"><div class="barra" style="justify-content:space-between;align-items:center"><h3>Quem deu resultado</h3><button class="bt" data-abre="jog">Cadastrar jogador</button></div><div id="bJ" style="margin-top:8px"></div></div>
+   <div class="cx"><h3>Até quanto jogar</h3><p class="mudo" style="margin:8px 0 12px">Quantas entradas a banca precisa aguentar?</p><div class="ch" id="bR"></div><div class="nums" style="margin-top:18px"><div><b id="bL"></b><span id="bLt"></span></div></div><p class="mudo" style="margin-top:12px">Torneio varia muito: quanto mais entradas, menor o risco de quebrar numa fase ruim.</p></div></div>
+  <div class="cx" style="margin-top:20px"><div class="barra" style="justify-content:space-between;align-items:center"><h3>Extrato</h3><button class="bt" id="bCsv">Copiar para planilha</button></div>
+   <div class="filt"><div class="ch" id="bFt"></div><div class="ch" id="bFq"></div><input id="bBusca" type="search" placeholder="Buscar nas observações" aria-label="Buscar no extrato"></div><div id="bD"></div></div>
+</section>
+
+<style>
+.jog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:20px;margin-top:18px}.jog article{background:var(--pano);border-radius:20px;overflow:hidden}.jog article.off{opacity:.6}.jog .cab{padding:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center}.jog .cab .av{width:84px;height:84px;font-size:34px;border:3px solid #fff6e8;background:#0006}.jog .cab p{font-size:15px}.jog .cab>b{grid-column:1/-1;font:900 46px/1 var(--tit);margin-top:6px}.jog .c{padding:16px 20px 20px}.jog svg{display:block;width:100%;height:100px;margin-bottom:14px}
+.jog dl{display:grid;grid-template-columns:1fr auto;margin:0 0 16px}.jog dt,.jog dd{border-top:1px solid var(--fio);padding:9px 0;margin:0}.jog dt{color:var(--mudo)}.jog dd{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.jog .obs{color:var(--mudo);font-size:15px;margin-bottom:14px;overflow-wrap:anywhere}
+.cores button{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid transparent}.cores [aria-pressed=true]{border-color:#fff}
+</style>
+<section id="carreiras" class="tela" hidden><div class="barra" style="justify-content:space-between;align-items:center"><h2>Jogadores do time</h2><button class="bt ouro" data-abre="jog">Cadastrar jogador</button></div><div class="jog" id="cJ"></div></section>
+
+<style>
+.capa{border-radius:20px;padding:clamp(20px,3.4vw,34px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 24px;align-items:center}.capa .av{width:clamp(96px,13vw,150px);height:clamp(96px,13vw,150px);font-size:56px;border:4px solid #fff6e8;background:#0006}.capa h2{font-size:clamp(34px,5vw,56px)}.capa p{font-size:17px}.capa .r{text-align:right}.capa .r b{display:block;font:900 clamp(38px,5.4vw,64px)/.95 var(--tit);white-space:nowrap}.capa .ch{margin-top:12px}.capa .bt{background:#0d0b0a}.capa .bt:hover{background:#2b2420}
+.esc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:20px}.esc button{border:0;border-radius:20px;padding:26px 18px;display:grid;justify-items:center;gap:12px;font:800 25px/1.1 var(--tit);color:#fff}.esc button:hover{filter:brightness(1.12)}.esc .av{width:96px;height:96px;font-size:38px;border:3px solid #fff6e8;background:#0006}
+.cq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}@media(max-width:700px){.cq{grid-template-columns:repeat(2,minmax(0,1fr))}}.cq div{border-radius:14px;padding:14px;background:var(--ficha);color:#2b1d05;font-size:14px;line-height:1.35}.cq b{display:block;font:800 20px/1.1 var(--tit);color:#0d0b0a;margin-bottom:4px}.cq .no{background:var(--bg);color:var(--mudo)}.cq .no b{color:var(--mudo)}
+.fts{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin-top:12px}.fts figure{margin:0;flex:0 0 170px;scroll-snap-align:start;font-size:14px}.fts img{width:170px;height:130px;object-fit:cover;border-radius:12px;display:block;margin-bottom:6px;background:var(--bg)}
+@media(max-width:700px){.capa{grid-template-columns:auto minmax(0,1fr)}.capa .r{grid-column:1/-1;text-align:left}}
+</style>
+<section id="perfil" class="tela" hidden></section>
+
+<style>
+.mur{columns:3 260px;column-gap:18px;margin-top:20px}.fig{break-inside:avoid;margin:0 0 18px;background:var(--marfim);color:var(--preto);border-radius:14px;overflow:hidden;border:0;padding:0;width:100%;text-align:left;display:block}.fig img{display:block;width:100%;min-height:120px;background:#d9c7b4}.fig div{padding:14px 16px 16px}.fig b{font:900 34px/1 var(--tit);display:block;color:var(--feltro)}.fig strong{display:block}.fig small{font-size:14px;color:#6d4a55}
+.vaz{text-align:center;padding:clamp(34px,8vw,80px) 20px;background:linear-gradient(#a8112b,#5f0a19);border-radius:20px;margin-top:20px;display:grid;justify-items:center;gap:14px}.vaz svg{width:150px}
+dialog{background:var(--pano);color:var(--ink);border:1px solid var(--fio);border-radius:20px;padding:22px;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}dialog::backdrop{background:#000000cc}
+dialog form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.t{grid-column:1/-1}label{display:grid;align-content:end;gap:5px;font-size:14.5px;font-weight:600}dialog input,dialog textarea{width:100%;min-height:46px;border-radius:10px;border:1px solid #7a6448;background:var(--bg);padding:9px 12px;font-size:16px;font-weight:500}dialog input[type=file]{padding:10px}.erro{color:var(--perde);font-weight:600;font-size:15px}.fim{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.fim .ap{margin-left:auto;background:none;color:var(--perde)}.pre{font:800 26px/1.1 var(--tit)}
+#dCartas .dk{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin:14px 0}#dCartas .dk .crt{width:100%;font-size:clamp(13px,3.6vw,20px);min-height:42px;border-radius:4px}#dCartas .dk .crt:disabled{opacity:.18}
+#dFoto img{width:100%;border-radius:12px;display:block;margin-bottom:12px}
+</style>
+<section id="premios" class="tela" hidden>
+  <div class="barra" style="justify-content:space-between;align-items:center"><h2>Mural dos prêmios</h2><button class="bt ouro" data-abre="premio">Adicionar prêmio</button></div>
+  <div id="pM"></div>
+</section>
+</main>
+
+<dialog id="dCartas" aria-labelledby="dcT"><h3 id="dcT">Cartas conhecidas</h3><div class="lin" id="dcS" style="margin-top:14px"></div><div class="dk" id="dcD"></div><div class="fim"><button class="bt ouro" data-fecha>Pronto</button><button class="bt" id="dcL">Limpar cartas</button></div></dialog>
+
+<dialog id="dDia" aria-labelledby="ddT"><h3 id="ddT">Fechar o dia</h3><form id="fDia" novalidate>
+ <div class="t"><div class="ch" id="ddQ" role="group" aria-label="Quem jogou"></div></div>
+ <label>Data<input type="date" id="ddData"></label><label>Torneios jogados<input id="ddN" inputmode="numeric" autocomplete="off"></label>
+ <label>Total gasto em entradas (US$)<input id="ddB" inputmode="decimal" autocomplete="off"></label><label>Total ganho em prêmios (US$)<input id="ddP" inputmode="decimal" autocomplete="off"></label>
+ <label>Quantas vezes premiou<input id="ddI" inputmode="numeric" autocomplete="off"></label><label>Melhor colocação (opcional)<input id="ddM" inputmode="numeric" autocomplete="off" placeholder="3"></label>
+ <label class="t">Como foi a reta?<textarea id="ddO" rows="2" maxlength="500"></textarea></label>
+ <p class="t pre" id="ddR" aria-live="polite"></p><p class="t erro" id="ddE" role="alert" hidden></p>
+ <div class="t fim"><button class="bt ouro" type="submit">Salvar o dia</button><button class="bt" type="button" data-fecha>Cancelar</button><button class="bt ap" type="button" id="ddX">Apagar</button></div></form></dialog>
+
+<dialog id="dMov" aria-labelledby="dmT"><h3 id="dmT">Novo lançamento</h3><form id="fMov" novalidate><div class="t ch" id="dmQ" role="group" aria-label="Tipo"></div><p class="t mudo" id="dmH"></p><div class="t"><div class="mudo" style="margin-bottom:5px">De quem</div><div class="ch" id="dmJ"></div></div><div class="t" id="dmCb"><div class="mudo" style="margin-bottom:5px">Categoria</div><div class="ch" id="dmC"></div></div><label>Data<input type="date" id="dmData"></label><label>Valor (US$)<input id="dmV" inputmode="decimal" autocomplete="off"></label><label class="t">Observação<input id="dmO" maxlength="200" autocomplete="off"></label><p class="t erro" id="dmE" role="alert" hidden></p><div class="t fim"><button class="bt ouro" type="submit">Salvar</button><button class="bt" type="button" data-fecha>Cancelar</button><button class="bt ap" type="button" id="dmX">Apagar</button></div></form></dialog>
+
+<dialog id="dConf" aria-labelledby="dfT"><h3 id="dfT">Ajustes do financeiro</h3><form id="fConf" novalidate><label>Banca inicial (US$)<input id="dfB" inputmode="decimal" autocomplete="off"></label><label>Meta de lucro por mês (US$)<input id="dfM" inputmode="decimal" autocomplete="off"></label><label class="t">Cotação do dólar em reais<input id="dfC" inputmode="decimal" autocomplete="off"></label><p class="t mudo">Preencha a cotação para ver a banca também em reais. Ela não muda sozinha.</p><p class="t erro" id="dfE" role="alert" hidden></p><div class="t fim"><button class="bt ouro" type="submit">Salvar</button><button class="bt" type="button" data-fecha>Cancelar</button></div></form></dialog>
+
+<dialog id="dJog" aria-labelledby="djT"><h3 id="djT">Cadastrar jogador</h3><form id="fJog" novalidate><label class="t">Nome completo<input id="djN" maxlength="60" autocomplete="off"></label><label>Como aparece no app<input id="djA" maxlength="24" autocomplete="off"></label><label>Sala<input id="djS" maxlength="30" list="salas" autocomplete="off"><datalist id="salas"><option>PokerStars<option>GGPoker<option>partypoker<option>888poker<option>WPT Global</datalist></label><label class="t">Nick na sala<input id="djK" maxlength="40" autocomplete="off"></label><label>Meta por mês (US$)<input id="djM" inputmode="decimal" autocomplete="off"></label><label>Entrada máxima (US$)<input id="djL" inputmode="decimal" autocomplete="off"></label><label class="t" id="djFl">Foto<input type="file" id="djF" accept="image/*"></label><div class="t"><div class="mudo" style="margin-bottom:5px">Cor</div><div class="ch cores" id="djC"></div></div><label class="t">Observações<textarea id="djO" rows="2" maxlength="400"></textarea></label><div class="t ch" id="djS2"></div><p class="t erro" id="djE" role="alert" hidden></p><div class="t fim"><button class="bt ouro" type="submit" id="djG">Salvar jogador</button><button class="bt" type="button" data-fecha>Cancelar</button><button class="bt ap" type="button" id="djX">Apagar</button></div></form></dialog>
+
+<dialog id="dPre" aria-labelledby="dpT"><h3 id="dpT">Adicionar prêmio</h3><form id="fPre" novalidate><div class="t ch" id="dpQ"></div><label class="t">Torneio<input id="dpN" maxlength="80" autocomplete="off"></label><label>Prêmio (US$)<input id="dpV" inputmode="decimal" autocomplete="off"></label><label>Colocação<input id="dpC" inputmode="numeric" autocomplete="off"></label><label class="t">Data<input type="date" id="dpData"></label><label class="t" id="dpFl">Foto<input type="file" id="dpF" accept="image/*"></label><p class="t mudo">O mural é só para guardar a conquista. O dinheiro entra na banca pelo fechamento do dia.</p><p class="t erro" id="dpE" role="alert" hidden></p><div class="t fim"><button class="bt ouro" type="submit" id="dpS">Salvar prêmio</button><button class="bt" type="button" data-fecha>Cancelar</button><button class="bt ap" type="button" id="dpX">Apagar</button></div></form></dialog>
+<dialog id="dJogo" aria-labelledby="dgT"><h3 id="dgT">Cadastrar jogo</h3><form id="fJogo" novalidate><label class="t">Nome do torneio<input id="dgN" maxlength="80" autocomplete="off"></label><label>Sala<input id="dgS" maxlength="30" list="salas" autocomplete="off"></label><label>Começa às (Brasília)<input type="time" id="dgH"></label><label>Entrada (US$)<input id="dgB" inputmode="decimal" autocomplete="off"></label><label>Garantido (US$)<input id="dgG" inputmode="decimal" autocomplete="off"></label><div class="t"><div class="mudo" style="margin-bottom:5px">Tipo</div><div class="ch" id="dgP"></div></div><div class="t"><div class="mudo" style="margin-bottom:5px">Dias da semana</div><div class="ch" id="dgD"></div></div><p class="t erro" id="dgE" role="alert" hidden></p><div class="t fim"><button class="bt ouro" type="submit">Salvar jogo</button><button class="bt" type="button" data-fecha>Cancelar</button><button class="bt ap" type="button" id="dgX">Apagar</button></div></form></dialog>
+<dialog id="dIt" aria-labelledby="diT"><h3 id="diT"></h3><form id="fIt" novalidate><label>Entradas (com reentradas)<input id="diE" inputmode="numeric" autocomplete="off"></label><label>Valor de cada entrada (US$)<input id="diB" inputmode="decimal" autocomplete="off"></label><label>Prêmio total (US$)<input id="diP" inputmode="decimal" autocomplete="off"></label><label>Colocação<input id="diC" inputmode="numeric" autocomplete="off"></label><p class="t mudo">Não premiou? Deixe o prêmio vazio.</p><p class="t erro" id="diEr" role="alert" hidden></p><div class="t fim"><button class="bt ouro" type="submit">Salvar resultado</button><button class="bt" type="button" data-fecha>Cancelar</button><button class="bt ap" type="button" id="diX">Tirar da grade</button></div></form></dialog>
+<dialog id="dFoto" aria-label="Foto do prêmio"><div id="foC"></div><div class="fim"><button class="bt ouro" data-fecha>Fechar</button><button class="bt" id="foE">Editar</button></div></dialog>
+
+<script src="motor.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="nuvem.js"></script>
+</body>
+</html>

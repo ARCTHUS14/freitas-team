@@ -1,0 +1,1 @@
+{"name": "Freitas Team Poker", "short_name": "Freitas Team", "start_url": "./", "display": "standalone", "background_color": "#0d0b0a", "theme_color": "#0d0b0a", "icons": [{"src": "ficha.png", "sizes": "320x320", "type": "image/png"}], "scope": "./"}
