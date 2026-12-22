@@ -584,7 +584,7 @@ function listaMaos(){
 $('hLs').onclick=async e=>{const a=e.target.closest('[data-ab]'),x=e.target.closest('[data-ap]');
   if(a){const m=D.maos.find(y=>y.id===a.dataset.ab);H={...R0};for(const k in R0)if(m[k]!==undefined)H[k]=m[k];H.eus=[...m.eus];H.mesa=[...m.mesa];HR=analisa(H);HS=true;maos();$('hOut').scrollIntoView({block:'center'});}
   if(x){if(x.textContent==='Apagar'){x.textContent='Apagar mesmo?';return;}try{await grava('maos',x.dataset.ap,null);}catch(y){avisa(y.message);}}};
-for(const e in CAMPOS)$(e).oninput=ev=>{H[CAMPOS[e]]=ev.target.value;HR=null;HS=false;if(e==='hAp')H.fez='';try{localStorage.setItem('ft_ctx',JSON.stringify(Object.fromEntries(CTX.map(k=>[k,H[k]]))));}catch(x){}maos();};
+for(const e in CAMPOS)$(e).oninput=ev=>{H[CAMPOS[e]]=['hTn','hO','hNv','hBi','hBv'].includes(e)?ev.target.value:ev.target.value.replace(/\.(?=\d{3}(\D|$))/g,'');HR=null;HS=false;if(e==='hAp')H.fez='';try{localStorage.setItem('ft_ctx',JSON.stringify(Object.fromEntries(CTX.map(k=>[k,H[k]]))));}catch(x){}maos();};
 $('hVer').onclick=()=>{for(const e in CAMPOS)if(!['hTn','hO','hNv'].includes(e)&&isNaN(num(H[CAMPOS[e]]))){$('hFal').textContent='Confira os números: use só algarismos.';return;}HR=analisa(H);HS=false;maos();$('hOut').scrollIntoView({block:'nearest'});};
 $('hEus').onclick=$('hBd').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;BA=H;slotAt=+c.dataset.c;baralho();$('dCartas').showModal();};
 
